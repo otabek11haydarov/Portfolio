@@ -79,7 +79,19 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       })
       .then((remoteData) => {
         if (isMounted && remoteData && remoteData.profile) {
-          setData(remoteData);
+          const remoteProjects: Project[] = Array.isArray(remoteData.projects)
+            ? remoteData.projects
+            : [];
+          const remoteKeys = new Set(
+            remoteProjects.map((p) => (p.repo || p.title).trim().toLowerCase())
+          );
+          const missingDefaults = defaultProjects.filter(
+            (p) => !remoteKeys.has((p.repo || p.title).trim().toLowerCase())
+          );
+          setData({
+            ...remoteData,
+            projects: [...missingDefaults, ...remoteProjects],
+          });
         }
       })
       .catch((err) => {
