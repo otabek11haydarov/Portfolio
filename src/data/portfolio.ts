@@ -64,6 +64,15 @@ export const skills: Skill[] = [
 
 export const projects: Project[] = [
   {
+    title: 'Brazilian E-Commerce Customer Behavior Analytics',
+    description:
+      'End-to-end analytics across 99,441 Olist orders (1.55M rows, R$ 15.84M revenue): PostgreSQL & OpenRefine cleaning, Excel Power Pivot statistical audit, and a 4-page Power BI DAX report uncovering a 96.88% one-time buyer bottleneck, 3.7x installment ticket lift, and -1.72 ★ late-delivery SLA penalty.',
+    tags: ['Power BI', 'Excel', 'PostgreSQL', 'Python', 'DAX'],
+    link: '/playground.html?project=olist',
+    repo: 'https://github.com/otabek11haydarov/Brazilian-Ecommerce-Customer-Behavior-Analytics',
+    emoji: '🌎',
+  },
+  {
     title: 'E-Commerce Profitability Analysis',
     description:
       'End-to-end analytics project auditing 2,000+ orders in PostgreSQL to identify unit economics, shipping margin leakage (13% vs 31%), and multi-channel marketing ROAS.',
