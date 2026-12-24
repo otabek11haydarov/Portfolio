@@ -1,23 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from "react";
 
 export default function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = barRef.current;
+      if (!bar) return;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio =
+        docHeight > 0
+          ? Math.min(1, Math.max(0, window.scrollY / docHeight))
+          : 0;
+      bar.style.transform = `scaleX(${ratio})`;
     };
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-0.5 z-[60] bg-transparent">
+    <div
+      aria-hidden="true"
+      className="fixed top-0 left-0 right-0 h-0.5 z-[60] bg-transparent pointer-events-none"
+    >
       <div
-        className="h-full bg-gradient-to-r from-[#ea580c] via-[#f07f3c] to-[#ffd2a8] transition-[width] duration-75"
-        style={{ width: `${progress}%` }}
+        ref={barRef}
+        className="h-full w-full origin-left bg-gradient-to-r from-[#ea580c] via-[#f07f3c] to-[#ffd2a8] will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
     </div>
   );

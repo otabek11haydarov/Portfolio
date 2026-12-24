@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 /**
  * 3D Perspective Tilt and Holographic Spotlight Engine:
@@ -9,38 +9,50 @@ import { useEffect } from 'react';
  */
 export function useInteractiveCards() {
   useEffect(() => {
-    let currentCard: HTMLElement | null = null;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(hover: none)").matches
+    ) {
+      return;
+    }
 
-    const handleMouseMove = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
+    let currentCard: HTMLElement | null = null;
+    let rafId = 0;
+    let lastTarget: HTMLElement | null = null;
+    let lastClientX = 0;
+    let lastClientY = 0;
+
+    const resetCurrentCard = () => {
+      if (currentCard) {
+        currentCard.style.setProperty("--rx", "0deg");
+        currentCard.style.setProperty("--ry", "0deg");
+        currentCard = null;
+      }
+    };
+
+    const processMouseMove = () => {
+      rafId = 0;
+      const target = lastTarget;
       if (!target) return;
 
-      const card = target.closest<HTMLElement>('.interactive-card');
+      const card = target.closest<HTMLElement>(".interactive-card");
 
       if (currentCard && currentCard !== card) {
-        currentCard.style.setProperty('--rx', '0deg');
-        currentCard.style.setProperty('--ry', '0deg');
-        currentCard = null;
+        resetCurrentCard();
       }
 
       if (!card) return;
 
       currentCard = card;
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const x = lastClientX - rect.left;
+      const y = lastClientY - rect.top;
 
-      card.style.setProperty('--cmx', `${x}px`);
-      card.style.setProperty('--cmy', `${y}px`);
-
-      // Dampen/disable 3D perspective tilt on mobile & touch devices to prevent scroll stutter
-      const isTouchOrMobile =
-        window.innerWidth <= 640 ||
-        (window.matchMedia && window.matchMedia('(hover: none)').matches);
-
-      if (isTouchOrMobile) {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
+      if (window.innerWidth <= 640) {
+        card.style.setProperty("--cmx", `${x}px`);
+        card.style.setProperty("--cmy", `${y}px`);
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
         return;
       }
 
@@ -50,30 +62,42 @@ export function useInteractiveCards() {
       const rotateY = ((x - centerX) / Math.max(centerX, 1)) * 6.5;
       const rotateX = -((y - centerY) / Math.max(centerY, 1)) * 6.5;
 
-      card.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
+      card.style.setProperty("--cmx", `${x}px`);
+      card.style.setProperty("--cmy", `${y}px`);
+      card.style.setProperty("--rx", `${rotateX.toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${rotateY.toFixed(2)}deg`);
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      lastTarget = e.target as HTMLElement | null;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(processMouseMove);
+      }
     };
 
     const handleMouseLeave = () => {
-      if (currentCard) {
-        currentCard.style.setProperty('--rx', '0deg');
-        currentCard.style.setProperty('--ry', '0deg');
-        currentCard = null;
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
+      lastTarget = null;
+      resetCurrentCard();
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mouseleave', handleMouseLeave);
-    window.addEventListener('blur', handleMouseLeave);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("mouseleave", handleMouseLeave);
+    window.addEventListener("blur", handleMouseLeave);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
-      window.removeEventListener('blur', handleMouseLeave);
-      if (currentCard) {
-        currentCard.style.setProperty('--rx', '0deg');
-        currentCard.style.setProperty('--ry', '0deg');
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("blur", handleMouseLeave);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
       }
+      resetCurrentCard();
     };
   }, []);
 }

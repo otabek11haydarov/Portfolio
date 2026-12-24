@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  color-scheme: dark;
   --bg: #150d09;
   --bg-soft: #1c0f09;
   --surface: #27170f;
@@ -16,7 +15,21 @@
   --accent-warm: #ea580c;
 }
 
-html, body {
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #f07f3c;
+  outline-offset: 2px;
+}
+
+html,
+body {
   scroll-behavior: smooth;
   overflow-x: hidden;
   max-width: 100vw;
@@ -25,7 +38,7 @@ html, body {
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,7 +56,7 @@ body {
 }
 
 .font-display {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: "Space Grotesk", "Inter", sans-serif;
 }
 
 /* Animated gradient background blobs (Quyosh shafaqi warm sunset glow) */
@@ -59,7 +72,9 @@ body {
 .reveal {
   opacity: 0;
   transform: translateY(30px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
 }
 .reveal.is-visible {
   opacity: 1;
@@ -96,8 +111,12 @@ body {
 
 /* Marquee animation */
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .animate-marquee {
   animation: marquee 30s linear infinite;
@@ -105,47 +124,55 @@ body {
 
 /* Floating animation */
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
 
 /* ===== ADVANCED INTERACTIVE BUTTON ANIMATIONS ===== */
-button:not(.absolute):not(.fixed),
-a.btn-interactive:not(.absolute):not(.fixed),
-.btn-interactive:not(.absolute):not(.fixed) {
+a.btn-interactive:not(:disabled):not(.absolute):not(.fixed),
+.btn-interactive:not(:disabled):not(.absolute):not(.fixed) {
   position: relative;
 }
 
-button,
-a.btn-interactive,
-.btn-interactive {
+a.btn-interactive:not(:disabled),
+.btn-interactive:not(:disabled) {
   overflow: hidden;
   isolation: isolate;
-  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--scale, 1));
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0)
+    scale(var(--scale, 1));
   transition:
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.25s ease,
     background-color 0.25s ease,
     color 0.2s ease;
-  will-change: transform, box-shadow;
+}
+
+a.btn-interactive:not(:disabled):hover,
+a.btn-interactive:not(:disabled):focus-visible,
+.btn-interactive:not(:disabled):hover,
+.btn-interactive:not(:disabled):focus-visible {
+  will-change: transform;
 }
 
 /* Keep text/icons inside buttons elevated above spotlight and shimmer overlays, excluding absolute ripple waves */
-button > *:not(.btn-ripple-wave),
-a.btn-interactive > *:not(.btn-ripple-wave),
-.btn-interactive > *:not(.btn-ripple-wave) {
+a.btn-interactive:not(:disabled) > *:not(.btn-ripple-wave),
+.btn-interactive:not(:disabled) > *:not(.btn-ripple-wave) {
   position: relative;
   z-index: 4;
 }
 
 /* Spotlight / Kursor nuri effekti */
-button::before,
-a.btn-interactive::before,
-.btn-interactive::before {
+a.btn-interactive:not(:disabled)::before,
+.btn-interactive:not(:disabled)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -161,16 +188,14 @@ a.btn-interactive::before,
   z-index: 1;
 }
 
-button:hover::before,
-a.btn-interactive:hover::before,
-.btn-interactive:hover::before {
+a.btn-interactive:not(:disabled):hover::before,
+.btn-interactive:not(:disabled):hover::before {
   opacity: 1;
 }
 
 /* Diagonal Shimmer Sweep (Yaltirash chizig'i) */
-button::after,
-a.btn-interactive::after,
-.btn-interactive::after {
+a.btn-interactive:not(:disabled)::after,
+.btn-interactive:not(:disabled)::after {
   content: "";
   position: absolute;
   top: -50%;
@@ -189,36 +214,38 @@ a.btn-interactive::after,
   z-index: 2;
 }
 
-button:hover::after,
-a.btn-interactive:hover::after,
-.btn-interactive:hover::after {
+a.btn-interactive:not(:disabled):hover::after,
+.btn-interactive:not(:disabled):hover::after {
   left: 145%;
 }
 
 /* Hover va Active 3D Press chuqurligi */
-button:hover,
-a.btn-interactive:hover,
-.btn-interactive:hover {
+a.btn-interactive:not(:disabled):hover,
+.btn-interactive:not(:disabled):hover {
   --scale: 1.025;
   box-shadow:
     0 10px 26px -6px rgba(240, 127, 60, 0.4),
     0 0 16px -2px rgba(255, 210, 168, 0.25);
 }
 
-button:active,
-a.btn-interactive:active,
-.btn-interactive:active {
+a.btn-interactive:not(:disabled):active,
+.btn-interactive:not(:disabled):active {
   --scale: 0.96 !important;
   transition-duration: 0.08s;
 }
 
 /* Asosiy CTA tugmalari uchun Sunset Neon Pulse va Gradient oqimi */
 @keyframes neonPulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(240, 127, 60, 0.4), 0 0 30px rgba(122, 53, 24, 0.25);
+  0%,
+  100% {
+    box-shadow:
+      0 0 15px rgba(240, 127, 60, 0.4),
+      0 0 30px rgba(122, 53, 24, 0.25);
   }
   50% {
-    box-shadow: 0 0 24px rgba(240, 127, 60, 0.7), 0 0 45px rgba(255, 210, 168, 0.35);
+    box-shadow:
+      0 0 24px rgba(240, 127, 60, 0.7),
+      0 0 45px rgba(255, 210, 168, 0.35);
   }
 }
 
@@ -241,7 +268,12 @@ a.btn-interactive:active,
 .btn-ripple-wave {
   position: absolute !important;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(240, 127, 60, 0.45) 60%, transparent 100%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(240, 127, 60, 0.45) 60%,
+    transparent 100%
+  );
   pointer-events: none !important;
   z-index: 3 !important;
   margin: 0 !important;
@@ -285,14 +317,25 @@ a.btn-interactive:active,
 }
 
 @keyframes skillBarShimmer {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @keyframes floatStatPulse {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 .interactive-card {
@@ -302,18 +345,19 @@ a.btn-interactive:active,
   transform-style: preserve-3d;
   animation: cardCascadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--card-idx, 0) * 65ms);
-  transform:
-    perspective(950px)
-    rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg))
-    translateY(var(--lift, 0px))
+  transform: perspective(950px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px))
     scale(var(--cscale, 1));
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
     background-color 0.3s ease;
-  will-change: transform, box-shadow;
+}
+
+.interactive-card:hover,
+.interactive-card:focus-visible {
+  will-change: transform;
 }
 
 /* Kursor kuzatuvchi Holographic Sunset Spotlight nuri */
@@ -347,7 +391,9 @@ a.btn-interactive:active,
     rgba(255, 210, 168, 0.65) 45%,
     transparent 75%
   );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
@@ -377,7 +423,9 @@ a.btn-interactive:active,
 
 /* Kartochka ichidagi sarlavha va teglarning 3D qalqib chiqishi */
 .interactive-card h3 {
-  transition: transform 0.28s ease, color 0.25s ease;
+  transition:
+    transform 0.28s ease,
+    color 0.25s ease;
 }
 
 .interactive-card:hover h3 {
@@ -403,9 +451,52 @@ a.btn-interactive:active,
     --lift: -2px;
     --cscale: 1.006;
   }
-  button:hover,
-  a.btn-interactive:hover,
-  .btn-interactive:hover {
+  a.btn-interactive:not(:disabled):hover,
+  .btn-interactive:not(:disabled):hover {
     --scale: 1.015;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-float,
+  .btn-cta-glow,
+  .skill-bar-animated,
+  .stat-card-float,
+  .animate-bounce,
+  .animate-pulse,
+  .interactive-card {
+    animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .interactive-card,
+  .interactive-card:hover,
+  .interactive-card:hover h3,
+  a.btn-interactive:not(:disabled),
+  .btn-interactive:not(:disabled),
+  a.btn-interactive:not(:disabled):hover,
+  .btn-interactive:not(:disabled):hover,
+  a.btn-interactive:not(:disabled):active,
+  .btn-interactive:not(:disabled):active {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  a.btn-interactive:not(:disabled)::after,
+  .btn-interactive:not(:disabled)::after {
+    display: none;
   }
 }
