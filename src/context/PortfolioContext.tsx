@@ -72,18 +72,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
-    // Connect to Render cloud backend (or custom VITE_API_URL) with local static data fallback
-    const remoteApiUrl =
-      import.meta.env.VITE_API_URL ||
-      "https://portfolio-admin-server-q4jg.onrender.com";
-    if (!remoteApiUrl) return;
-
+    // Fetch through same-origin Vercel CDN-cached /api/portfolio (Vite-proxied in local dev)
+    // with instant local static data fallback on error or timeout.
     let isMounted = true;
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 8000);
     setLoading(true);
 
-    fetch(`${remoteApiUrl.replace(/\/$/, "")}/api/portfolio`, {
+    fetch("/api/portfolio", {
       signal: controller.signal,
     })
       .then((res) => {
@@ -101,9 +97,31 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({
           const missingDefaults = defaultProjects.filter(
             (p) => !remoteKeys.has((p.repo || p.title).trim().toLowerCase()),
           );
+
+          const remoteSkills: Skill[] = Array.isArray(remoteData.skills)
+            ? remoteData.skills
+            : [];
+          const defaultSkillByName = new Map(
+            defaultSkills.map((s) => [s.name.trim().toLowerCase(), s]),
+          );
+          const mergedRemoteSkills: Skill[] = remoteSkills.map((s) => {
+            const match = defaultSkillByName.get(s.name.trim().toLowerCase());
+            return match && !s.tier ? { ...s, tier: match.tier } : s;
+          });
+          const remoteSkillKeys = new Set(
+            mergedRemoteSkills.map((s) => s.name.trim().toLowerCase()),
+          );
+          const missingDefaultSkills = defaultSkills.filter(
+            (s) => !remoteSkillKeys.has(s.name.trim().toLowerCase()),
+          );
+
           setData({
             ...remoteData,
             projects: [...missingDefaults, ...remoteProjects],
+            skills:
+              mergedRemoteSkills.length > 0
+                ? [...missingDefaultSkills, ...mergedRemoteSkills]
+                : defaultSkills,
           });
         }
       })
