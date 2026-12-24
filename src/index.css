@@ -277,28 +277,6 @@ a.btn-interactive:not(:disabled):active,
   animation: btnRippleExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Uchqun zarrachalari (Click Burst Particles) */
-.btn-burst-particle {
-  position: fixed;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 9999;
-  animation: particleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes particleFly {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(0);
-    opacity: 0;
-  }
-}
-
 /* ===== ADVANCED 3D HOLOGRAPHIC CARD ANIMATIONS ===== */
 @keyframes cardCascadeIn {
   0% {

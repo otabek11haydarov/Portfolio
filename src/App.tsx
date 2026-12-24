@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import ScrollProgress from "@/components/ScrollProgress";
+import SnowEffect from "@/components/SnowEffect";
 import Hero from "@/components/Hero";
 import TechMarquee from "@/components/TechMarquee";
 import About from "@/components/About";
@@ -24,6 +25,7 @@ function PortfolioApp() {
       >
         Skip to main content
       </a>
+      <SnowEffect />
       <ScrollProgress />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="focus:outline-none">

@@ -6,7 +6,6 @@ import { useEffect } from "react";
  * 2. Diagonal Shimmer Sweep on hover
  * 3. 3D Press Scale depth on click
  * 4. Ripple Wave from click origin
- * 5. Neon 8-Particle Burst explosion
  */
 export function useInteractiveButtons() {
   useEffect(() => {
@@ -97,7 +96,7 @@ export function useInteractiveButtons() {
       // Clear any previous ripple waves inside this button
       btn.querySelectorAll(".btn-ripple-wave").forEach((el) => el.remove());
 
-      // 1. Ripple to'lqini
+      // Ripple to'lqini
       const ripple = document.createElement("span");
       const size = Math.max(rect.width, rect.height) * 1.2;
       ripple.className = "btn-ripple-wave";
@@ -108,25 +107,6 @@ export function useInteractiveButtons() {
       ripple.style.top = `${clickY}px`;
       btn.appendChild(ripple);
       setTimeout(() => ripple.remove(), 620);
-
-      // 2. 8 ta Neon zarracha portlashi (Particle Burst)
-      if (e.clientX && e.clientY) {
-        const palette = ["#f07f3c", "#ffd2a8", "#ea580c", "#f59e0b", "#fb923c"];
-        for (let i = 0; i < 8; i++) {
-          const p = document.createElement("span");
-          p.className = "btn-burst-particle";
-          const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.4 - 0.2);
-          const dist = 26 + Math.random() * 28;
-          p.style.left = `${e.clientX}px`;
-          p.style.top = `${e.clientY}px`;
-          p.style.backgroundColor = palette[i % palette.length];
-          p.style.boxShadow = `0 0 10px ${palette[i % palette.length]}`;
-          p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-          p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
-          document.body.appendChild(p);
-          setTimeout(() => p.remove(), 660);
-        }
-      }
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
